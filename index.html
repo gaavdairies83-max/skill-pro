@@ -135,7 +135,10 @@ function detail(id){
 const close=()=>$("#sheet").classList.remove("show");
 $("#sheet").onclick=e=>{if(e.target.id=="sheet")close()};
 
-async function login(){const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code!="auth/popup-closed-by-user")try{await signInWithRedirect(auth,p)}catch(_){toast(t("err"))}}}
+async function login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+ try{await signInWithPopup(auth,p)}catch(e){
+  if(e.code=="auth/popup-blocked")toast("Popup blocked. Allow popups for this site and try again / पॉपअप चालू करून पुन्हा प्रयत्न करा");
+  else if(e.code!="auth/popup-closed-by-user"&&e.code!="auth/cancelled-popup-request")toast(t("err"))}}
 
 onAuthStateChanged(auth,async u=>{
  user=u;
