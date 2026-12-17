@@ -70,6 +70,7 @@ main{padding:14px 16px 40px;max-width:760px;margin:auto}
 <div class="sheet" id="sheet"><div class="pan" id="pan"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -118,12 +119,15 @@ function render(){
 function badge(c){const s=owned[c.id];return c.free?`<span class="tag">${t("free")}</span>`:s=="approved"?`<span class="tag">${t("owned")}</span>`:`<div class="pr"><b>₹${price(c)}</b>${offerOn()?`<s>₹${c.price}</s>`:""}</div>`}
 function card(c){return `<button class="card" data-id="${esc(c.id)}"><img class="cov" loading="lazy" src="${esc(c.cover||"")}" alt="" onerror="this.removeAttribute('src')"><div class="cb"><h3>${esc(c.title)}</h3>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}${badge(c)}</div></button>`}
 
+const upiLink=c=>`upi://pay?pa=${UPI}&pn=Skill%20Pro&am=${price(c)}&cu=INR&tn=${encodeURIComponent(c.title)}`;
 function detail(id){
  const c=courses.find(x=>x.id==id),s=owned[id],ok=c.free||s=="approved";
  $("#pan").innerHTML=`<img class="cov" src="${esc(c.cover||"")}" alt="" onerror="this.removeAttribute('src')"><div class="pi"><h2>${esc(c.title)}</h2>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}<p>${esc(c.desc)}</p>
- ${ok?`<button class="btn" id="op">${t("open")}</button>`:s=="pending"?`<div class="note">${t("pend")}</div>`:`${UPI?`<div class="note">${t("paynote")} <b>${esc(UPI)}</b> — ₹${price(c)}<br>${t("then")}</div>`:""}<button class="btn" id="bu">${t("buy")} · ₹${price(c)}</button>`}
+ ${ok?`<button class="btn" id="op">${t("open")}</button>`:s=="pending"?`<div class="note">${t("pend")}</div>`:`${UPI?`<div class="note">${t("paynote")} <b>${esc(UPI)}</b> — ₹${price(c)}<br>${t("then")}</div><div id="qr" style="display:flex;justify-content:center;margin:6px 0 12px"></div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:0 0 10px" href="${esc(upiLink(c))}">UPI App · ₹${price(c)}</a>`:""}<button class="btn" id="bu">${t("buy")} · ₹${price(c)}</button>`}
  <button class="btn alt" id="cl">✕</button></div>`;
  $("#sheet").classList.add("show");
+ if($("#qr")){if(window.QRCode)new QRCode($("#qr"),{text:upiLink(c),width:170,height:170});
+  const im=new Image();im.onload=()=>{im.style.cssText="width:210px;max-width:100%;border-radius:12px";$("#qr").innerHTML="";$("#qr").appendChild(im)};im.src="qr.png"}
  $("#cl").onclick=close;
  if($("#op"))$("#op").onclick=async()=>{try{const f=await getDoc(doc(db,"files",id));window.open(f.data().pdfUrl,"_blank")}catch(e){toast(t("err"))}};
  if($("#bu"))$("#bu").onclick=async()=>{try{await setDoc(doc(db,"purchases",user.uid+"_"+id),{uid:user.uid,email:user.email,courseId:id,title:c.title,amount:price(c),status:"pending",at:Date.now()});owned[id]="pending";toast(t("req"));close();render()}catch(e){toast(t("err"))}};
