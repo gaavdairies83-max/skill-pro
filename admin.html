@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8"><title>Skill Pro Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1d3a;--mut:#666b85;--bg:#f5f6fa;--line:#e3e5ee;--acc:#0f766e;--bad:#b42318}
+*{box-sizing:border-box;margin:0}
+body{font-family:Mukta,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+button,input,select,textarea{font:inherit}
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;font-weight:800;margin-bottom:8px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{background:none;color:#b8bcdc;border:0;padding:9px 12px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+nav .on{color:#fff;border-color:#f59e0b}
+main{padding:16px;max-width:820px;margin:auto;padding-bottom:60px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stats .box{margin:0}.stats b{display:block;font-size:26px;font-weight:800}.stats span{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:80px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn.g{background:#eef0f7;color:var(--ink)}.btn.r{background:#fde8e6;color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border:0}
+.item small{color:var(--mut);display:block}
+.chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e6f4f1;color:var(--acc)}
+.chip.p{background:#fff3d6;color:#8a5a00}.chip.x{background:#fde8e6;color:var(--bad)}
+h2{font-size:18px;margin:4px 0 10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:9}
+.c{text-align:center;padding:60px 10px}
+</style></head><body>
+<header><h1>Skill Pro · Admin</h1><nav id="nav"></nav></header>
+<main id="m"></main><div class="toast" id="tt"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyANlgTl7Q4OuOglo8NwjWoxxoTRbYExO_8",authDomain:"skill-pro-b3c1f.firebaseapp.com",projectId:"skill-pro-b3c1f",storageBucket:"skill-pro-b3c1f.firebasestorage.app",messagingSenderId:"27219888087",appId:"1:27219888087:web:89a49cd2b4720e3a2ced92"};
+const ADMIN="gaavdairies83@gmail.com", CLOUD="", PRESET=""; // Cloudinary cloud name + unsigned preset
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const e=$("#tt");e.textContent=m;e.style.display="block";setTimeout(()=>e.style.display="none",3000)};
+let me,role,tab="dash",D={courses:[],orders:[],users:[],events:[],creators:[]},edit=null,showForm=false;
+const col=async n=>(await getDocs(collection(db,n))).docs.map(d=>({id:d.id,...d.data()}));
+
+async function load(){
+ D.courses=await col("courses");
+ if(role=="admin"){[D.orders,D.users,D.events,D.creators]=await Promise.all(["purchases","users","events","creators"].map(col))}
+ render()}
+
+function render(){
+ const m=$("#m"),nav=$("#nav");
+ if(!me){nav.innerHTML="";m.innerHTML=`<div class="c"><p style="margin-bottom:16px">Admin / Creator login</p><button class="btn" id="go">Google ने login करा</button></div>`;$("#go").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(()=>toast("Login झाले नाही"));return}
+ if(!role){nav.innerHTML="";m.innerHTML=`<div class="c">${esc(me.email)} ला access नाही.<br><br><button class="btn g" id="so">Logout</button></div>`;$("#so").onclick=()=>signOut(auth);return}
+ const tabs=role=="admin"?[["dash","Dashboard"],["courses","PDFs"],["orders","Orders"],["creators","Creators"]]:[["courses","माझे PDFs"],["profile","Profile"]];
+ if(!tabs.find(t=>t[0]==tab))tab=tabs[0][0];
+ nav.innerHTML=tabs.map(([k,n])=>`<button class="${k==tab?'on':''}" data-t="${k}">${n}${k=="orders"&&D.orders.some(o=>o.status=="pending")?" •":""}</button>`).join("")+`<button data-t="out">Logout</button>`;
+ ({dash,courses,orders,creators,profile})[tab]();
+}
+$("#nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(t=="out")return signOut(auth);tab=t;showForm=false;edit=null;render()};
+
+function dash(){
+ const day=new Date().setHours(0,0,0,0),ap=D.orders.filter(o=>o.status=="approved");
+ const views={};D.events.forEach(e=>views[e.courseId]=(views[e.courseId]||0)+1);
+ $("#m").innerHTML=`<div class="stats">
+ <div class="box"><b>${D.users.length}</b><span>एकूण users</span></div>
+ <div class="box"><b>${D.users.filter(u=>u.firstSeen>=day).length}</b><span>आज नवे</span></div>
+ <div class="box"><b>${ap.length}</b><span>खरेदी (Approved)</span></div>
+ <div class="box"><b>₹${ap.reduce((s,o)=>s+(+o.amount||0),0)}</b><span>एकूण कमाई</span></div></div>
+ <div class="box"><h2>PDF नुसार Views</h2>${D.courses.map(c=>`<div class="item row"><span class="sp">${esc(c.title)}</span><b>${views[c.id]||0}</b></div>`).join("")||"अजून PDF नाहीत"}</div>`}
+
+function courses(){
+ const mine=role=="admin"?D.courses:D.courses.filter(c=>c.creatorEmail==me.email);
+ const pend=role=="admin"?D.courses.filter(c=>c.status=="pending"):[];
+ $("#m").innerHTML=`<div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">PDFs</h2><button class="btn" id="nw">+ नवा PDF</button></div>
+ ${showForm?form():""}
+ ${pend.length?`<div class="box"><h2>मंजुरीसाठी (Pending)</h2>${pend.map(c=>`<div class="item"><b>${esc(c.title)}</b><small>by ${esc(c.creatorName||c.creatorEmail)}</small>
+  <div class="row" style="margin-top:8px"><input style="width:90px" id="pp${c.id}" type="number" placeholder="किंमत ₹" value="${c.price||200}"><input style="width:90px" id="po${c.id}" type="number" placeholder="Offer ₹" value="${c.offer||50}">
+  <button class="btn sm" data-a="ok" data-i="${c.id}">Approve</button><button class="btn r sm" data-a="del" data-i="${c.id}">Reject</button></div></div>`).join("")}</div>`:""}
+ <div class="box">${mine.filter(c=>c.status!="pending"||role!="admin").map(c=>`<div class="item row"><div class="sp"><b>${esc(c.title)}</b><small>${c.free?"मोफत":"₹"+c.price+" (offer ₹"+(c.offer??50)+")"} · ${esc(c.category||"")}</small></div>
+  <span class="chip ${c.status=="approved"?"":"p"}">${c.status}</span><button class="btn g sm" data-a="ed" data-i="${c.id}">Edit</button>${role=="admin"?`<button class="btn r sm" data-a="del" data-i="${c.id}">Delete</button>`:""}</div>`).join("")||"अजून PDF नाहीत"}</div>`;
+ $("#nw").onclick=()=>{edit=null;showForm=true;courses()};
+ if(showForm)bindForm()}
+
+function form(){const c=edit||{};return `<div class="box"><h2>${edit?"PDF बदला":"नवा PDF"}</h2>
+ <label>शीर्षक</label><input id="f_t" value="${esc(c.title)}"><label>श्रेणी (Category)</label><input id="f_c" value="${esc(c.category)}">
+ <label>वर्णन</label><textarea id="f_d">${esc(c.desc)}</textarea>
+ <label>कव्हर फोटो (लिंक किंवा अपलोड)</label><input id="f_v" value="${esc(c.cover)}"><input type="file" id="u_v" accept="image/*" style="margin-top:6px">
+ <label>PDF (लिंक किंवा अपलोड)</label><input id="f_p" value="${esc(c.pdfUrl)}"><input type="file" id="u_p" accept="application/pdf" style="margin-top:6px">
+ ${role=="admin"?`<label>प्रकार</label><select id="f_f"><option value="0">Paid</option><option value="1" ${c.free?"selected":""}>मोफत</option></select>
+ <div class="row"><div class="sp"><label>किंमत ₹</label><input id="f_pr" type="number" value="${c.price??200}"></div><div class="sp"><label>Offer ₹</label><input id="f_of" type="number" value="${c.offer??50}"></div></div>`:""}
+ <div class="row" style="margin-top:14px"><button class="btn" id="sv">Save</button><button class="btn g" id="cn">रद्द</button></div></div>`}
+
+function bindForm(){
+ $("#cn").onclick=()=>{showForm=false;edit=null;courses()};
+ for(const [i,t] of [["u_v","f_v"],["u_p","f_p"]])$("#"+i).onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;if(!CLOUD){toast("Cloudinary सेटिंग बाकी आहे; लिंक पेस्ट कर");return}
+  toast("अपलोड होत आहे...");const fd=new FormData();fd.append("file",f);fd.append("upload_preset",PRESET);
+  try{const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/auto/upload`,{method:"POST",body:fd}),j=await r.json();if(!j.secure_url)throw 0;$("#"+t).value=j.secure_url;toast("अपलोड झाले ✓")}catch{toast("अपलोड अयशस्वी")}};
+ $("#sv").onclick=async()=>{
+  const title=$("#f_t").value.trim(),pdfUrl=$("#f_p").value.trim();if(!title||!pdfUrl)return toast("शीर्षक आणि PDF हवे");
+  const admin=role=="admin",free=admin&&$("#f_f").value=="1",id=edit?.id||doc(collection(db,"courses")).id;
+  const ce=edit?edit.creatorEmail||"":admin?"":me.email;
+  const data={title,category:$("#f_c").value.trim(),desc:$("#f_d").value.trim(),cover:$("#f_v").value.trim(),free:admin?free:false,price:admin?+$("#f_pr").value:(edit?.price??200),offer:admin?+$("#f_of").value:(edit?.offer??50),creatorEmail:ce,creatorName:edit?edit.creatorName||"":admin?"":(D.myName||me.displayName||""),status:admin?"approved":"pending"};
+  try{await setDoc(doc(db,"courses",id),data);await setDoc(doc(db,"files",id),{pdfUrl,free:data.free,creatorEmail:ce});toast("Save झाले ✓");showForm=false;edit=null;await load()}catch(e){toast("Save झाले नाही")}}}
+
+$("#m").onclick=async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i;
+ try{
+ if(a=="ed"){edit=D.courses.find(c=>c.id==i);const f=await getDoc(doc(db,"files",i));edit={...edit,pdfUrl:f.exists()?f.data().pdfUrl:""};showForm=true;courses();scrollTo(0,0)}
+ if(a=="ok"){await updateDoc(doc(db,"courses",i),{status:"approved",price:+$("#pp"+i).value,offer:+$("#po"+i).value});toast("Approved ✓");await load()}
+ if(a=="del"&&confirm("खरंच काढायचे?")){await deleteDoc(doc(db,"courses",i));await deleteDoc(doc(db,"files",i)).catch(()=>{});await load()}
+ if(a=="oa"||a=="or"){await updateDoc(doc(db,"purchases",i),{status:a=="oa"?"approved":"rejected"});await load()}
+ if(a=="cd"&&confirm("Creator काढायचा?")){await deleteDoc(doc(db,"creators",i));await load()}
+ }catch(x){toast("काहीतरी चुकले")}};
+
+function orders(){
+ const o=[...D.orders].sort((a,b)=>(a.status=="pending"?0:1)-(b.status=="pending"?0:1)||b.at-a.at);
+ $("#m").innerHTML=`<div class="box"><h2>खरेदी विनंत्या</h2>${o.map(x=>`<div class="item row"><div class="sp"><b>${esc(x.title)}</b><small>${esc(x.email)} · ₹${x.amount} · ${new Date(x.at).toLocaleString("en-IN")}</small></div>
+ ${x.status=="pending"?`<button class="btn sm" data-a="oa" data-i="${x.id}">Approve</button><button class="btn r sm" data-a="or" data-i="${x.id}">Reject</button>`:`<span class="chip ${x.status=="approved"?"":"x"}">${x.status}</span>`}</div>`).join("")||"अजून विनंत्या नाहीत"}</div>`}
+
+function creators(){
+ const sales={};D.orders.filter(o=>o.status=="approved").forEach(o=>{const c=D.courses.find(c=>c.id==o.courseId);if(c?.creatorEmail)sales[c.creatorEmail]=(sales[c.creatorEmail]||0)+(+o.amount||0)});
+ $("#m").innerHTML=`<div class="box"><h2>Creator जोडा</h2><label>नाव</label><input id="c_n"><label>Gmail</label><input id="c_e" type="email"><label>हिस्सा %</label><input id="c_s" type="number" value="50"><div style="margin-top:12px"><button class="btn" id="ca">जोडा</button></div></div>
+ <div class="box"><h2>Creators</h2>${D.creators.map(c=>`<div class="item row"><div class="sp"><b>${esc(c.name)}</b><small>${esc(c.id)} · ${c.share}% · विक्री ₹${sales[c.id]||0} · त्याचा हिस्सा ₹${Math.round((sales[c.id]||0)*c.share/100)}</small></div><button class="btn r sm" data-a="cd" data-i="${esc(c.id)}">काढा</button></div>`).join("")||"अजून Creators नाहीत"}</div>`;
+ $("#ca").onclick=async()=>{const e=$("#c_e").value.trim().toLowerCase(),n=$("#c_n").value.trim();if(!e||!n)return toast("नाव आणि Gmail हवे");
+  try{await setDoc(doc(db,"creators",e),{name:n,share:+$("#c_s").value});toast("जोडले ✓");await load()}catch{toast("जोडले नाही")}}}
+
+async function profile(){
+ const p=(await getDoc(doc(db,"profiles",me.email))).data()||{};
+ $("#m").innerHTML=`<div class="box"><h2>माझा Profile</h2><label>नाव</label><input id="p_n" value="${esc(p.name||D.myName)}"><label>फोटो लिंक</label><input id="p_f" value="${esc(p.photo)}"><label>माहिती</label><textarea id="p_b">${esc(p.bio)}</textarea><label>Social link</label><input id="p_s" value="${esc(p.link)}"><div style="margin-top:12px"><button class="btn" id="ps">Save</button></div></div>`;
+ $("#ps").onclick=async()=>{try{await setDoc(doc(db,"profiles",me.email),{name:$("#p_n").value.trim(),photo:$("#p_f").value.trim(),bio:$("#p_b").value.trim(),link:$("#p_s").value.trim()});toast("Save झाले ✓")}catch{toast("Save झाले नाही")}}}
+
+onAuthStateChanged(auth,async u=>{
+ me=u;role=null;
+ if(u){if(u.email==ADMIN&&u.emailVerified)role="admin";
+  else{try{const c=await getDoc(doc(db,"creators",u.email));if(c.exists()){role="creator";D.myName=c.data().name}}catch{}}
+  if(role)await load().catch(()=>toast("डेटा आला नाही"))}
+ render()});
+render();
+</script></body></html>
