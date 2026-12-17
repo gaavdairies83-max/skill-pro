@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<title>Skill Pro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skill Pro">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1d3a;--mut:#666b85;--bg:#f5f6fa;--card:#fff;--line:#e3e5ee;--acc:#0f766e;--hot:#f59e0b;--r:14px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Mukta,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;cursor:pointer;border:0}
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;position:sticky;top:0;z-index:5}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.logo{width:34px;height:34px;border-radius:9px;background:#fff;object-fit:cover}
+h1{font-size:20px;font-weight:800;letter-spacing:.2px}
+.lang button{background:transparent;color:#aab;padding:4px 8px;border-radius:8px;font-size:13px}
+.lang .on{background:#fff;color:var(--ink);font-weight:600}
+.offer{margin-top:10px;background:var(--hot);color:#2b1c00;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;display:none;justify-content:space-between}
+.offer b{font-variant-numeric:tabular-nums;font-size:16px}
+main{padding:14px 16px 40px;max-width:760px;margin:auto}
+.hero{padding:34px 4px 10px}
+.hero h2{font-size:30px;line-height:1.15;font-weight:800;margin-bottom:10px}
+.hero p{color:var(--mut);margin-bottom:22px;max-width:44ch}
+.gbtn{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:#fff;border:1px solid var(--line);padding:6px 14px;border-radius:99px;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;margin-bottom:8px;background:#fff}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column}
+.cov{aspect-ratio:4/3;background:linear-gradient(135deg,#dfe3f5,#f1f3fa);object-fit:cover;width:100%;display:block}
+.cb{padding:11px 12px 13px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cb h3{font-size:16px;font-weight:600;line-height:1.25}
+.by{color:var(--mut);font-size:13px}
+.pr{margin-top:auto;padding-top:6px;display:flex;gap:8px;align-items:baseline}
+.pr b{font-size:19px;color:var(--acc)}.pr s{color:var(--mut);font-size:14px}
+.tag{font-size:12px;font-weight:600;color:var(--acc)}
+.sheet{position:fixed;inset:0;background:rgba(10,12,30,.55);display:none;align-items:flex-end;z-index:20}
+.sheet.show{display:flex}
+.pan{background:#fff;width:100%;max-width:760px;margin:auto;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
+.pan .cov{aspect-ratio:16/9}
+.pi{padding:16px}.pi h2{font-size:22px;margin-bottom:4px}
+.pi p{color:#3b4060;margin:10px 0 16px;white-space:pre-line}
+.btn{width:100%;padding:14px;border-radius:12px;font-weight:600;font-size:17px;background:var(--acc);color:#fff}
+.btn.alt{background:#eef0f7;color:var(--ink);margin-top:8px}
+.note{background:#fff7e6;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90%}
+.me{font-size:13px;color:#cfd2ea;background:transparent;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <img class="logo" src="logo.png" alt="" onerror="this.style.display='none'">
+    <h1>Skill Pro</h1><div class="sp"></div>
+    <div class="lang" id="lang"></div>
+  </div>
+  <div class="offer" id="offer"><span id="offT"></span><b id="clock"></b></div>
+</header>
+<main id="app"></main>
+<div class="sheet" id="sheet"><div class="pan" id="pan"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,getDoc,setDoc,query,where,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyANlgTl7Q4OuOglo8NwjWoxxoTRbYExO_8",authDomain:"skill-pro-b3c1f.firebaseapp.com",projectId:"skill-pro-b3c1f",storageBucket:"skill-pro-b3c1f.firebasestorage.app",messagingSenderId:"27219888087",appId:"1:27219888087:web:89a49cd2b4720e3a2ced92"};
+const UPI="";            // इथे तुझा UPI ID टाक (उदा. name@upi); रिकामा ठेवला तर दिसणार नाही
+const OFFER_HOURS=48, OFFER_PRICE=50;
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const T={
+ en:{tag:"Learn practical skills from simple PDF guides",sub:"Sign in once. Free guides open instantly; paid guides unlock after purchase.",login:"Continue with Google",all:"All",free:"Free",buy:"Buy now",open:"Open PDF",owned:"Purchased ✓",pend:"Payment under review. Access opens once approved.",search:"Search guides",none:"New guides are coming soon.",by:"by",offer:"Launch offer ends in",out:"Sign out",paynote:"Pay by UPI to",then:"then tap Buy. We approve within a few hours.",req:"Request sent. Access opens once approved.",err:"Something went wrong. Try again."},
+ mr:{tag:"सोप्या PDF मार्गदर्शकांतून उपयुक्त कौशल्ये शिका",sub:"एकदा login करा. मोफत PDF लगेच उघडतात; paid PDF खरेदीनंतर उघडतात.",login:"Google ने सुरू करा",all:"सर्व",free:"मोफत",buy:"आता खरेदी करा",open:"PDF उघडा",owned:"खरेदी केले ✓",pend:"पेमंट तपासणीत आहे. मंजुरीनंतर PDF उघडेल.",search:"PDF शोधा",none:"नवीन PDF लवकरच येत आहेत.",by:"by",offer:"लॉन्च ऑफर संपायला",out:"Logout",paynote:"UPI ने पैसे भरा:",then:"मग Buy दाबा. काही तासांत मंजुरी मिळते.",req:"विनंती पाठवली. मंजुरीनंतर PDF उघडेल.",err:"काहीतरी चुकले. पुन्हा प्रयत्न करा."},
+ hi:{tag:"आसान PDF गाइड से काम की स्किल सीखें",sub:"एक बार login करें। मुफ्त PDF तुरंत खुलते हैं; paid PDF खरीद के बाद खुलते हैं।",login:"Google से शुरू करें",all:"सभी",free:"मुफ्त",buy:"अभी खरीदें",open:"PDF खोलें",owned:"खरीदा ✓",pend:"पेमेंट जाँच में है। मंज़ूरी के बाद PDF खुलेगा।",search:"PDF खोजें",none:"नए PDF जल्द आ रहे हैं।",by:"by",offer:"लॉन्च ऑफर खत्म होने में",out:"Logout",paynote:"UPI से भुगतान करें:",then:"फिर Buy दबाएँ। कुछ घंटों में मंज़ूरी मिलती है।",req:"अनुरोध भेजा गया। मंज़ूरी के बाद PDF खुलेगा।",err:"कुछ गड़बड़ हुई। फिर कोशिश करें."}
+};
+let L=localStorage.lang||"mr",user=null,courses=[],owned={},cat="all",q="",endAt=0;
+const $=s=>document.querySelector(s),t=k=>T[L][k],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const e=$("#toast");e.textContent=m;e.style.display="block";setTimeout(()=>e.style.display="none",3500)};
+
+function langBar(){$("#lang").innerHTML=[["mr","मराठी"],["en","EN"],["hi","हिंदी"]].map(([k,n])=>`<button class="${k==L?'on':''}" data-l="${k}">${n}</button>`).join("");
+ document.documentElement.lang=L}
+$("#lang").onclick=e=>{const l=e.target.dataset.l;if(l){L=l;localStorage.lang=l;langBar();render()}};
+
+function offerOn(){return user&&Date.now()<endAt}
+function price(c){return c.free?0:(offerOn()?(c.offer??OFFER_PRICE):c.price)}
+function tick(){const o=$("#offer");if(!offerOn()){o.style.display="none";return}
+ const s=Math.max(0,Math.floor((endAt-Date.now())/1000)),p=n=>String(n).padStart(2,"0");
+ o.style.display="flex";$("#offT").textContent=t("offer");$("#clock").textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
+setInterval(tick,1000);
+
+function render(){
+ const a=$("#app");
+ if(!user){a.innerHTML=`<section class="hero"><h2>${t("tag")}</h2><p>${t("sub")}</p><button class="gbtn" id="go">${t("login")}</button></section>`;
+  $("#go").onclick=login;tick();return}
+ const cats=["all",...new Set(courses.map(c=>c.category).filter(Boolean))];
+ const list=courses.filter(c=>(cat=="all"||c.category==cat)&&(c.title||"").toLowerCase().includes(q.toLowerCase()));
+ a.innerHTML=`<input class="search" id="q" placeholder="${t("search")}" value="${esc(q)}">
+ <div class="chips">${cats.map(k=>`<button class="chip ${k==cat?'on':''}" data-c="${esc(k)}">${k=="all"?t("all"):esc(k)}</button>`).join("")}</div>
+ ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">${t("none")}</div>`}
+ <p style="text-align:center;margin-top:28px"><button class="me" id="out">${t("out")} (${esc(user.email)})</button></p>`;
+ $("#q").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const i=$("#q");i.focus();i.setSelectionRange(p,p)};
+ a.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
+ a.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>detail(b.dataset.id));
+ $("#out").onclick=()=>signOut(auth);tick()}
+
+function badge(c){const s=owned[c.id];return c.free?`<span class="tag">${t("free")}</span>`:s=="approved"?`<span class="tag">${t("owned")}</span>`:`<div class="pr"><b>₹${price(c)}</b>${offerOn()?`<s>₹${c.price}</s>`:""}</div>`}
+function card(c){return `<button class="card" data-id="${esc(c.id)}"><img class="cov" loading="lazy" src="${esc(c.cover||"")}" alt="" onerror="this.removeAttribute('src')"><div class="cb"><h3>${esc(c.title)}</h3>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}${badge(c)}</div></button>`}
+
+function detail(id){
+ const c=courses.find(x=>x.id==id),s=owned[id],ok=c.free||s=="approved";
+ $("#pan").innerHTML=`<img class="cov" src="${esc(c.cover||"")}" alt="" onerror="this.removeAttribute('src')"><div class="pi"><h2>${esc(c.title)}</h2>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}<p>${esc(c.desc)}</p>
+ ${ok?`<button class="btn" id="op">${t("open")}</button>`:s=="pending"?`<div class="note">${t("pend")}</div>`:`${UPI?`<div class="note">${t("paynote")} <b>${esc(UPI)}</b> — ₹${price(c)}<br>${t("then")}</div>`:""}<button class="btn" id="bu">${t("buy")} · ₹${price(c)}</button>`}
+ <button class="btn alt" id="cl">✕</button></div>`;
+ $("#sheet").classList.add("show");
+ $("#cl").onclick=close;
+ if($("#op"))$("#op").onclick=async()=>{try{const f=await getDoc(doc(db,"files",id));window.open(f.data().pdfUrl,"_blank")}catch(e){toast(t("err"))}};
+ if($("#bu"))$("#bu").onclick=async()=>{try{await setDoc(doc(db,"purchases",user.uid+"_"+id),{uid:user.uid,email:user.email,courseId:id,title:c.title,amount:price(c),status:"pending",at:Date.now()});owned[id]="pending";toast(t("req"));close();render()}catch(e){toast(t("err"))}};
+ addDoc(collection(db,"events"),{type:"view",courseId:id,uid:user.uid,at:Date.now()}).catch(()=>{})}
+const close=()=>$("#sheet").classList.remove("show");
+$("#sheet").onclick=e=>{if(e.target.id=="sheet")close()};
+
+async function login(){const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code!="auth/popup-closed-by-user")try{await signInWithRedirect(auth,p)}catch(_){toast(t("err"))}}}
+
+onAuthStateChanged(auth,async u=>{
+ user=u;
+ if(u){try{
+   const r=doc(db,"users",u.uid),s=await getDoc(r);let first=s.exists()?s.data().firstSeen:Date.now();
+   if(!s.exists())await setDoc(r,{name:u.displayName||"",email:u.email,firstSeen:first});
+   endAt=first+OFFER_HOURS*3600e3;
+   const cs=await getDocs(collection(db,"courses"));
+   courses=cs.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.status=="approved");
+   const ps=await getDocs(query(collection(db,"purchases"),where("uid","==",u.uid)));
+   owned={};ps.forEach(d=>owned[d.data().courseId]=d.data().status);
+  }catch(e){toast(t("err"))}}
+ render()});
+langBar();render();
+</script>
+</body>
+</html>
