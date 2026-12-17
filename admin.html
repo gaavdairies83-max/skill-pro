@@ -39,7 +39,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,getDocs,doc,getDoc,setDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyANlgTl7Q4OuOglo8NwjWoxxoTRbYExO_8",authDomain:"skill-pro-b3c1f.firebaseapp.com",projectId:"skill-pro-b3c1f",storageBucket:"skill-pro-b3c1f.firebasestorage.app",messagingSenderId:"27219888087",appId:"1:27219888087:web:89a49cd2b4720e3a2ced92"};
-const ADMIN="gaavdairies83@gmail.com", CLOUD="", PRESET=""; // Cloudinary cloud name + unsigned preset
+const ADMIN="gaavdairies83@gmail.com", CLOUD="csiawlmo", PRESET="skillpro"; // Cloudinary cloud name + unsigned preset
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=m=>{const e=$("#tt");e.textContent=m;e.style.display="block";setTimeout(()=>e.style.display="none",3000)};
