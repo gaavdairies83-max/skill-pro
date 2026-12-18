@@ -56,6 +56,25 @@ main{padding:14px 16px 40px;max-width:760px;margin:auto}
 .empty{text-align:center;color:var(--mut);padding:50px 10px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90%}
 .me{font-size:13px;color:#cfd2ea;background:transparent;text-decoration:underline}
+:root{--acc:#7c3aed}
+header{background:linear-gradient(120deg,#4338ca,#7c3aed 55%,#db2777)}
+.offer{background:linear-gradient(90deg,#fde047,#fb923c);color:#3b1a00;box-shadow:0 4px 14px rgba(251,146,60,.4)}
+.ban{background:linear-gradient(120deg,#06b6d4,#6366f1 55%,#d946ef);color:#fff;border-radius:18px;padding:20px 18px;font-size:20px;line-height:1.25;margin-bottom:14px;box-shadow:0 10px 24px rgba(99,102,241,.3)}
+.card{border:0;box-shadow:0 8px 20px rgba(79,70,229,.13);transition:transform .15s}.card:active{transform:scale(.97)}
+.cw{aspect-ratio:4/3;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-size:54px;font-weight:800;overflow:hidden}
+.cw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pan .cw{aspect-ratio:16/9}
+.chip{border:0;box-shadow:0 2px 8px rgba(0,0,0,.06)}.chip.on{background:linear-gradient(120deg,#4f46e5,#db2777);color:#fff}
+.btn{background:linear-gradient(120deg,#4f46e5,#7c3aed);box-shadow:0 6px 16px rgba(124,58,237,.3)}.btn.alt{background:#eef0f7;box-shadow:none}
+.pr b{color:#7c3aed}.tag{color:#059669}
+.gbtn{background:linear-gradient(120deg,#4f46e5,#db2777)}
+.crs{display:flex;gap:14px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.cr{background:none;text-align:center;min-width:70px}
+.cr img,.cr i,.cp img,.cp i{width:58px;height:58px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#db2777);margin:auto;border:3px solid #fff;box-shadow:0 4px 12px rgba(219,39,119,.3)}
+.cr span{font-size:12px;display:block;margin-top:5px;color:var(--ink)}
+.by[data-cr]{text-decoration:underline;text-decoration-color:#c4b5fd}
+.cp{text-align:center;padding:16px 0 20px}.cp img,.cp i{width:96px;height:96px;font-size:38px}
+.cp h2{margin:10px 0 4px;font-size:24px}.cp p{color:var(--mut);max-width:40ch;margin:0 auto 8px}.cp a{color:#7c3aed;word-break:break-all}.cp small{display:block;margin-top:6px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -87,7 +106,7 @@ const T={
  mr:{tag:"सोप्या PDF मार्गदर्शकांतून उपयुक्त कौशल्ये शिका",sub:"एकदा login करा. मोफत PDF लगेच उघडतात; paid PDF खरेदीनंतर उघडतात.",login:"Google ने सुरू करा",all:"सर्व",free:"मोफत",buy:"आता खरेदी करा",open:"PDF उघडा",owned:"खरेदी केले ✓",pend:"पेमंट तपासणीत आहे. मंजुरीनंतर PDF उघडेल.",search:"PDF शोधा",none:"नवीन PDF लवकरच येत आहेत.",by:"by",offer:"लॉन्च ऑफर संपायला",out:"Logout",paynote:"UPI ने पैसे भरा:",then:"मग Buy दाबा. काही तासांत मंजुरी मिळते.",req:"विनंती पाठवली. मंजुरीनंतर PDF उघडेल.",err:"काहीतरी चुकले. पुन्हा प्रयत्न करा."},
  hi:{tag:"आसान PDF गाइड से काम की स्किल सीखें",sub:"एक बार login करें। मुफ्त PDF तुरंत खुलते हैं; paid PDF खरीद के बाद खुलते हैं।",login:"Google से शुरू करें",all:"सभी",free:"मुफ्त",buy:"अभी खरीदें",open:"PDF खोलें",owned:"खरीदा ✓",pend:"पेमेंट जाँच में है। मंज़ूरी के बाद PDF खुलेगा।",search:"PDF खोजें",none:"नए PDF जल्द आ रहे हैं।",by:"by",offer:"लॉन्च ऑफर खत्म होने में",out:"Logout",paynote:"UPI से भुगतान करें:",then:"फिर Buy दबाएँ। कुछ घंटों में मंज़ूरी मिलती है।",req:"अनुरोध भेजा गया। मंज़ूरी के बाद PDF खुलेगा।",err:"कुछ गड़बड़ हुई। फिर कोशिश करें."}
 };
-let L=localStorage.lang||"mr",user=null,courses=[],owned={},cat="all",q="",endAt=0;
+let L=localStorage.lang||"mr",user=null,courses=[],owned={},cat="all",q="",endAt=0,profiles={},cr=null;
 const $=s=>document.querySelector(s),t=k=>T[L][k],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=m=>{const e=$("#toast");e.textContent=m;e.style.display="block";setTimeout(()=>e.style.display="none",3500)};
 
@@ -96,7 +115,7 @@ function langBar(){$("#lang").innerHTML=[["mr","मराठी"],["en","EN"],["
 $("#lang").onclick=e=>{const l=e.target.dataset.l;if(l){L=l;localStorage.lang=l;langBar();render()}};
 
 function offerOn(){return user&&Date.now()<endAt}
-function price(c){return c.free?0:(offerOn()?(c.offer??OFFER_PRICE):c.price)}
+let cp={id:null,pct:0};function price(c){const b=c.free?0:(offerOn()?(c.offer??OFFER_PRICE):c.price);return cp.id==c.id?Math.round(b*(100-cp.pct)/100):b}
 function tick(){const o=$("#offer");if(!offerOn()){o.style.display="none";return}
  const s=Math.max(0,Math.floor((endAt-Date.now())/1000)),p=n=>String(n).padStart(2,"0");
  o.style.display="flex";$("#offT").textContent=t("offer");$("#clock").textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
@@ -106,34 +125,46 @@ function render(){
  const a=$("#app");
  if(!user){a.innerHTML=`<section class="hero"><h2>${t("tag")}</h2><p>${t("sub")}</p><button class="gbtn" id="go">${t("login")}</button></section>`;
   $("#go").onclick=login;tick();return}
+ if(cr)return creatorPage();
  const cats=["all",...new Set(courses.map(c=>c.category).filter(Boolean))];
  const list=courses.filter(c=>(cat=="all"||c.category==cat)&&(c.title||"").toLowerCase().includes(q.toLowerCase()));
- a.innerHTML=`<input class="search" id="q" placeholder="${t("search")}" value="${esc(q)}">
+ a.innerHTML=`<div class="ban"><b>${t("tag")}</b></div>${strip()}<input class="search" id="q" placeholder="${t("search")}" value="${esc(q)}">
  <div class="chips">${cats.map(k=>`<button class="chip ${k==cat?'on':''}" data-c="${esc(k)}">${k=="all"?t("all"):esc(k)}</button>`).join("")}</div>
  ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">${t("none")}</div>`}
  <p style="text-align:center;margin-top:28px"><button class="me" id="out">${t("out")} (${esc(user.email)})</button></p>`;
  $("#q").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;render();const i=$("#q");i.focus();i.setSelectionRange(p,p)};
  a.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
  a.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>detail(b.dataset.id));
+ a.querySelectorAll("[data-cr]").forEach(b=>b.onclick=e=>{e.stopPropagation();cr=b.dataset.cr;render();scrollTo(0,0)});
  $("#out").onclick=()=>signOut(auth);tick()}
 
 function badge(c){const s=owned[c.id];return c.free?`<span class="tag">${t("free")}</span>`:s=="approved"?`<span class="tag">${t("owned")}</span>`:`<div class="pr"><b>₹${price(c)}</b>${offerOn()?`<s>₹${c.price}</s>`:""}</div>`}
-function card(c){return `<button class="card" data-id="${esc(c.id)}"><img class="cov" loading="lazy" src="${esc(c.cover||"")}" alt="" onerror="this.removeAttribute('src')"><div class="cb"><h3>${esc(c.title)}</h3>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}${badge(c)}</div></button>`}
+const grad=s=>{let h=0;for(const ch of String(s||""))h=(h*31+ch.charCodeAt(0))%360;return `linear-gradient(135deg,hsl(${h} 80% 52%),hsl(${(h+55)%360} 85% 60%))`};
+const cover=c=>`<div class="cw" style="background:${grad(c.title)}">${esc((c.title||"?").trim()[0]||"?").toUpperCase()}${c.cover?`<img loading="lazy" src="${esc(c.cover)}" alt="" onerror="this.remove()">`:""}</div>`;
+function card(c){return `<button class="card" data-id="${esc(c.id)}">${cover(c)}<div class="cb"><h3>${esc(c.title)}</h3>${c.creatorName?`<span class="by" ${c.creatorEmail?`data-cr="${esc(c.creatorEmail)}"`:""}>${t("by")} ${esc(c.creatorName)}</span>`:""}${badge(c)}</div></button>`}
+function strip(){const e=[...new Set(courses.map(c=>c.creatorEmail).filter(Boolean))];if(!e.length)return"";
+ return `<div class="crs">${e.map(m=>{const p=profiles[m]||{},n=p.name||courses.find(c=>c.creatorEmail==m).creatorName||m.split("@")[0];return `<button class="cr" data-cr="${esc(m)}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<i>${esc(n[0]||"?").toUpperCase()}</i>`}<span>${esc(n)}</span></button>`}).join("")}</div>`}
+function creatorPage(){const p=profiles[cr]||{},list=courses.filter(c=>c.creatorEmail==cr),n=p.name||list[0]?.creatorName||cr.split("@")[0];
+ $("#app").innerHTML=`<button class="chip" id="bk">← ${t("all")}</button><div class="cp">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<i>${esc(n[0]||"?").toUpperCase()}</i>`}<h2>${esc(n)}</h2><p>${esc(p.bio||"")}</p>${/^https?:\/\//.test(p.link||"")?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a>`:""}<small>${list.length} PDFs</small></div>${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">${t("none")}</div>`}`;
+ $("#bk").onclick=()=>{cr=null;render()};
+ $("#app").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>detail(b.dataset.id));tick()}
 
 const upiLink=c=>`upi://pay?pa=${UPI}&pn=Skill%20Pro&am=${price(c)}&cu=INR&tn=${encodeURIComponent(c.title)}`;
 function detail(id){
  const c=courses.find(x=>x.id==id),s=owned[id],ok=c.free||s=="approved";
- $("#pan").innerHTML=`<img class="cov" src="${esc(c.cover||"")}" alt="" onerror="this.removeAttribute('src')"><div class="pi"><h2>${esc(c.title)}</h2>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}<p>${esc(c.desc)}</p>
- ${ok?`<button class="btn" id="op">${t("open")}</button>`:s=="pending"?`<div class="note">${t("pend")}</div>`:`${UPI?`<div class="note">${t("paynote")} <b>${esc(UPI)}</b> — ₹${price(c)}<br>${t("then")}</div><div id="qr" style="display:flex;justify-content:center;margin:6px 0 12px"></div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:0 0 10px" href="${esc(upiLink(c))}">UPI App · ₹${price(c)}</a>`:""}<button class="btn" id="bu">${t("buy")} · ₹${price(c)}</button>`}
- <button class="btn alt" id="cl">✕</button></div>`;
+ $("#pan").innerHTML=`${cover(c)}<div class="pi"><h2>${esc(c.title)}</h2>${c.creatorName?`<span class="by">${t("by")} ${esc(c.creatorName)}</span>`:""}<p>${esc(c.desc)}</p>
+ ${ok?`<button class="btn" id="op">${t("open")}</button>`:s=="pending"?`<div class="note">${t("pend")}</div>`:`<div class="row" style="margin-bottom:10px"><input id="cpn" class="search" style="margin:0;flex:1" placeholder="Coupon code"><button class="btn alt" style="width:auto;margin:0" id="cpb">Apply</button></div>${UPI?`<div class="note">${t("paynote")} <b>${esc(UPI)}</b> — ₹${price(c)}<br>${t("then")}</div><div id="qr" style="display:flex;justify-content:center;margin:6px 0 12px"></div><a class="btn alt" style="display:block;text-align:center;text-decoration:none;margin:0 0 10px" href="${esc(upiLink(c))}">UPI App · ₹${price(c)}</a>`:""}<button class="btn" id="bu">${t("buy")} · ₹${price(c)}</button>`}
+ <button class="btn alt" id="hp">❓ Help / मदत</button><button class="btn alt" id="cl">✕</button></div>`;
  $("#sheet").classList.add("show");
  if($("#qr")){if(window.QRCode)new QRCode($("#qr"),{text:upiLink(c),width:170,height:170});
   const im=new Image();im.onload=()=>{im.style.cssText="width:210px;max-width:100%;border-radius:12px";$("#qr").innerHTML="";$("#qr").appendChild(im)};im.src="qr.png"}
  $("#cl").onclick=close;
+ if($("#cpb"))$("#cpb").onclick=async()=>{const k=$("#cpn").value.trim().toUpperCase();if(!k)return;try{const d=await getDoc(doc(db,"coupons",k));if(d.exists()&&d.data().active){cp={id,pct:+d.data().pct||0,code:k};toast("Coupon ✓ "+cp.pct+"% off");detail(id)}else toast("Invalid coupon")}catch{toast(t("err"))}};
+ $("#hp").onclick=()=>{$("#hp").outerHTML=`<textarea id="hm" class="search" rows="3" placeholder="तुमची अडचण लिहा / Describe your problem"></textarea><button class="btn" id="hs">Send</button>`;$("#hs").onclick=async()=>{const m=$("#hm").value.trim();if(!m)return;try{await addDoc(collection(db,"tickets"),{uid:user.uid,email:user.email,courseId:id,title:c.title,creatorEmail:c.creatorEmail||"",msg:m,status:"open",at:Date.now()});toast("संदेश पाठवला ✓");close()}catch{toast(t("err"))}}};
  if($("#op"))$("#op").onclick=async()=>{try{const f=await getDoc(doc(db,"files",id));window.open(f.data().pdfUrl,"_blank")}catch(e){toast(t("err"))}};
- if($("#bu"))$("#bu").onclick=async()=>{try{await setDoc(doc(db,"purchases",user.uid+"_"+id),{uid:user.uid,email:user.email,courseId:id,title:c.title,amount:price(c),status:"pending",at:Date.now()});owned[id]="pending";toast(t("req"));close();render()}catch(e){toast(t("err"))}};
- addDoc(collection(db,"events"),{type:"view",courseId:id,uid:user.uid,at:Date.now()}).catch(()=>{})}
-const close=()=>$("#sheet").classList.remove("show");
+ if($("#bu"))$("#bu").onclick=async()=>{try{await setDoc(doc(db,"purchases",user.uid+"_"+id),{uid:user.uid,email:user.email,courseId:id,title:c.title,creatorEmail:c.creatorEmail||"",coupon:cp.id==id?cp.code:"",amount:price(c),status:"pending",at:Date.now()});owned[id]="pending";toast(t("req"));close();render()}catch(e){toast(t("err"))}};
+ if(cp.id!=id)addDoc(collection(db,"events"),{type:"view",courseId:id,uid:user.uid,creatorEmail:c.creatorEmail||"",at:Date.now()}).catch(()=>{})}
+const close=()=>{cp={id:null,pct:0};$("#sheet").classList.remove("show")};
 $("#sheet").onclick=e=>{if(e.target.id=="sheet")close()};
 
 async function login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
@@ -149,6 +180,7 @@ onAuthStateChanged(auth,async u=>{
    endAt=first+OFFER_HOURS*3600e3;
    const cs=await getDocs(collection(db,"courses"));
    courses=cs.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.status=="approved");
+   (await getDocs(collection(db,"profiles"))).forEach(d=>profiles[d.id]=d.data());
    const ps=await getDocs(query(collection(db,"purchases"),where("uid","==",u.uid)));
    owned={};ps.forEach(d=>owned[d.data().courseId]=d.data().status);
   }catch(e){toast(t("err"))}}
